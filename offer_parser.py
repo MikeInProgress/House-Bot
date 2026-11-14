@@ -19,14 +19,7 @@ class OfferParser:
 
         title = lines[0] if lines else None
 
-        price = next(
-            (
-                line
-                for line in lines
-                if "zł" in line and "zł/m²" not in line
-            ),
-            None
-        )
+        price = self._extract_price(lines)
 
         area = self._extract_area(lines)
 
@@ -91,4 +84,30 @@ class OfferParser:
                 return urljoin(self.BASE_URL, clean_href)
 
         print("  -> No matching offer URL found")
+        return None
+    
+    def _extract_price(self, lines) -> int | None:
+        
+        for line in lines:
+            if "zł/m²" in line or "zł/m²" in line:
+                continue
+            if "zł" not in line:
+                continue
+
+            match = re.search(r"(\d[\d\s]*(?:[.,]\d{1,2})?)\s*zł\b", line)
+
+            if not match:
+                continue
+
+            price_text = match.group(1)
+
+            #Usuway spacje z liczby
+            price_text = re.sub(r"\s+","", price_text)
+
+            #akceptujemy ceny wyrazone w pelnych złotych
+            if not price_text.isdigit():
+                continue
+            return int(price_text)
+
+
         return None
