@@ -1,5 +1,9 @@
 from urllib.parse import urljoin
 from offer import Offer
+import re
+
+#Tytuł, cena, lokalizacja, powierzchnia, url
+
 
 class OfferParser:
     BASE_URL = "https://www.olx.pl"
@@ -9,7 +13,7 @@ class OfferParser:
 
         lines = [
             line.strip()
-            for line in card.inner_text().splitlines()
+            for line in raw_text.splitlines()
             if line.strip()
             ]
 
@@ -41,16 +45,22 @@ class OfferParser:
             url=url,
         )
 
-    def _extract_area(self, lines):
-        area_line = next(
-            (line for line in lines if "m²" in line),
-            None
-        )
-        
-        if not area_line:
-            return None
-        
-        return area_line.split(" - ", 1)[0]
+    def _extract_area(self, lines) -> float | None:
+        for line in lines:
+            #Pomijamy cene za m2
+            if "zł/m2" in line:
+                continue
+            match = re.search(r"(\d+(?:[.,]\d+)?)\s*m²", line)
+
+            if match:
+                area_text = match.group(1)
+
+                try:
+                    area = float(area_text.replace(",", "."))
+                    return area if area > 0 else None
+                except ValueError:
+                    return None
+        return None
     
     def _extract_location(self, lines):
         location_line = next(
@@ -67,20 +77,6 @@ class OfferParser:
         return location_line.split(" - ", 1)[0]
     
     def _extract_url(self, card):
-        #link = card.locator('a[href*="/d/oferta/"]').first
-
-        #if link.count() == 0:
-        #    print("-> No offer URL found")
-        #    return None
-        
-        #href = link.get_attribute("href")
-
-        #if not href:
-        #    return None
-        
-        #clean_href = href.split("?", 1)[0]
-        
-        #return urljoin(self.BASE_URL, clean_href)
         links = card.locator("a[href]")
         print("  -> Links found in card:", links.count())
 
