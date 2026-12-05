@@ -22,3 +22,14 @@ DEFAULT_PARAMS = {
     "suggest_filters": "true",
     "return_filters": "true",
 }
+
+#Retry configuration
+MAX_ATTEMPTS = 3
+RETRY_DELAY = 1
+
+RETRYABLE_STATUS_CODES = {
+    500, 
+    502, 
+    503, 
+    504
+}
