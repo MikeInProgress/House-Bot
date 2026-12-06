@@ -1,4 +1,22 @@
+# Python
 .venv/
 __pycache__/
 *.pyc
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local configuration
 .env
+.env.*
+
+# Debug artifacts
+debug/
+*.log
+
+# Local storage
+data/
+*.db
+*.sqlite3
